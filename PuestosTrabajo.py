@@ -46,7 +46,7 @@ def ordenar_burbuja():
 
     for i in range(n - 1):
         for j in range(n - 1 - i):
-            if puestos[j][0] > puestos[j + 1][0]:
+            if puestos[j][0] < puestos[j + 1][0]:
                 aux = puestos[j]
                 puestos[j] = puestos[j + 1]
                 puestos[j + 1] = aux
