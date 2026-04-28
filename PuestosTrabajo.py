@@ -1,12 +1,28 @@
+class PuestoTrabajo:
+    def __init__(self, codigo, descripcion, areaSolicitante, plazasRequeridas, sueldo):
+        self.codigo = codigo
+        self.descripcion = descripcion
+        self.areaSolicitante = areaSolicitante
+        self.plazasRequeridas = plazasRequeridas
+        self.sueldo = sueldo
+
 puestos = []
+
 def validar_texto(texto):
     if len(texto) >= 3:
         return True
     return False
 
-def codigo_existe(codigo):
+def existe_puesto(codigo, descripcion, areaSolicitante):
     for i in range(len(puestos)):
-        if puestos[i][0] == codigo:
+        if puestos[i].codigo == codigo:
+            print("Codigo repetido")
+            return True
+        if puestos[i].descripcion == descripcion:
+            print("Descripcion repetida")
+            return True
+        if puestos[i].areaSolicitante == areaSolicitante:
+            print("Area solicitante repetida")
             return True
     return False
 
@@ -14,15 +30,13 @@ def agregarPuesto():
     print("\n--- AGREGAR ---")
 
     codigo = int(input("Codigo: "))
-
-    if codigo_existe(codigo):
-        print("Codigo repetido")
-        return
-
     descripcion = input("Descripcion: ")
     area = input("Area: ")
     plazas = int(input("Plazas: "))
     sueldo = float(input("Sueldo: "))
+
+    if existe_puesto(codigo, descripcion, area):
+        return
 
     if not validar_texto(descripcion) or not validar_texto(area):
         print("Texto inválido (mínimo 3 letras)")
@@ -32,21 +46,34 @@ def agregarPuesto():
         print("Numeros deben ser > 0")
         return
 
-    puestos.append([codigo, descripcion, area, plazas, sueldo])
+    nuevo = PuestoTrabajo(codigo, descripcion, area, plazas, sueldo)
+    puestos.append(nuevo)
+
     print("---- AGREGADO CORRECTAMENTE ----")
+
+def mostrar_puesto(p):
+    print("Codigo:", p.codigo)
+    print("Descripcion:", p.descripcion)
+    print("Area solicitante:", p.areaSolicitante)
+    print("Plazas requeridas:", p.plazasRequeridas)
+    print("Sueldo:", p.sueldo)
+    print("------------------------")
 
 def mostrarTodo():
     print("\n--- LISTA ---")
 
-    for i in range(len(puestos)):
-        print(puestos[i])
+    if len(puestos) == 0:
+        print("No hay puestos registrados")
+    else:
+        for i in range(len(puestos)):
+            mostrar_puesto(puestos[i])
 
 def ordenar_burbuja():
     n = len(puestos)
 
     for i in range(n - 1):
         for j in range(n - 1 - i):
-            if puestos[j][0] < puestos[j + 1][0]:
+            if puestos[j].codigo < puestos[j + 1].codigo:
                 aux = puestos[j]
                 puestos[j] = puestos[j + 1]
                 puestos[j + 1] = aux
@@ -61,7 +88,7 @@ def borrarPuesto():
     pos = -1
 
     for i in range(len(puestos)):
-        if puestos[i][0] == codigo:
+        if puestos[i].codigo == codigo:
             pos = i
 
     if pos == -1:
@@ -75,7 +102,7 @@ def ordenar_insercion():
         actual = puestos[i]
         j = i - 1
 
-        while j >= 0 and puestos[j][4] < actual[4]:
+        while j >= 0 and puestos[j].sueldo < actual.sueldo:
             puestos[j + 1] = puestos[j]
             j -= 1
 
@@ -88,9 +115,9 @@ def busqueda_binaria(sueldo):
     while izq <= der:
         mid = (izq + der) // 2
 
-        if puestos[mid][4] == sueldo:
+        if puestos[mid].sueldo == sueldo:
             return mid
-        elif puestos[mid][4] < sueldo:
+        elif puestos[mid].sueldo < sueldo:
             der = mid - 1
         else:
             izq = mid + 1
@@ -112,30 +139,32 @@ def buscarSueldo():
         print("Encontrados:")
 
         i = pos
-        while i >= 0 and puestos[i][4] == sueldo:
+
+        while i >= 0 and puestos[i].sueldo == sueldo:
             i -= 1
+
         i += 1
 
-        while i < len(puestos) and puestos[i][4] == sueldo:
-            print(puestos[i])
+        while i < len(puestos) and puestos[i].sueldo == sueldo:
+            mostrar_puesto(puestos[i])
             i += 1
 
 def ordenar_seleccion():
     n = len(puestos)
 
     for i in range(n - 1):
-        menor = i
+        mayor = i
 
         for j in range(i + 1, n):
-            costo_j = puestos[j][3] * puestos[j][4]
-            costo_menor = puestos[menor][3] * puestos[menor][4]
+            costo_j = puestos[j].plazasRequeridas * puestos[j].sueldo
+            costo_mayor = puestos[mayor].plazasRequeridas * puestos[mayor].sueldo
 
-            if costo_j < costo_menor:
-                menor = j
+            if costo_j > costo_mayor:
+                mayor = j
 
         aux = puestos[i]
-        puestos[i] = puestos[menor]
-        puestos[menor] = aux
+        puestos[i] = puestos[mayor]
+        puestos[mayor] = aux
 
 def puestosAContratar():
     print("\n--- CONTRATAR ---")
@@ -147,21 +176,14 @@ def puestosAContratar():
     total = 0
 
     for i in range(len(puestos)):
-        costo = puestos[i][3] * puestos[i][4]
+        costo = puestos[i].plazasRequeridas * puestos[i].sueldo
 
         if total + costo <= dinero:
-            print(puestos[i], "Costo:", costo)
+            mostrar_puesto(puestos[i])
+            print("Costo:", costo)
             total += costo
 
     print("Total usado:", total)
-
-def cargar():
-    puestos.append([1, "Programador", "TI", 2, 2500])
-    puestos.append([2, "Diseñador", "Marketing", 1, 1800])
-    puestos.append([3, "Analista", "Finanzas", 3, 2200])
-    puestos.append([4, "Soporte", "TI", 2, 1500])
-    puestos.append([5, "Ventas", "Comercial", 4, 1200])
-    puestos.append([6, "Supervisor", "Operaciones", 1, 3000])
 
 def menu():
     op = 0
@@ -186,5 +208,9 @@ def menu():
             buscarSueldo()
         elif op == 5:
             puestosAContratar()
+        elif op == 6:
+            print("Programa terminado")
+        else:
+            print("Opcion incorrecta")
 
 menu()
